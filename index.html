@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Squeezer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+```
+```
+
+</div>
+
+<style>
+
+    
+
+    #bgEffects {
+        z-index: 0;
+    }
+
+
+
+body {
+    position: relative;
+}
+
+#gameBox, #score, #timer, input, button {
+    position: relative;
+    z-index: 10;
+}
+
+body {
+    transition: all 0.6s ease;
+}
+
+body{
+    margin:0;
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#00ffcc;
+}
+
+#score{
+    font-size:24px;
+    color:gold;
+    margin:10px;
+}
+
+#timer{
+    font-size:24px;
+    color:#ff6666;
+    margin:10px;
+}
+
+#gameBox{
+    position: relative;
+    width:90%;
+    max-width:650px;
+    height:220px;
+    margin:20px auto;
+    background:#222;
+    border-radius:25px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    box-shadow:0 0 20px rgba(0,255,255,0.3);
+}
+
+#word{
+    font-size:50px;
+    font-weight:bold;
+    transition:all 1s linear;
+    text-transform:uppercase;
+}
+
+input{
+    padding:12px;
+    width:220px;
+    font-size:20px;
+    text-align:center;
+    border:none;
+    border-radius:10px;
+}
+
+button{
+    padding:12px 25px;
+    margin-top:15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:18px;
+    background:#00ccff;
+    color:white;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+#message{
+    margin-top:20px;
+    min-height:40px;
+    font-size:22px;
+}
+
+</style>
+<style>
+
+
+
+#levelUpScreen {
+    position: fixed;
+    z-index: 99999;
+}
+
+
+
+</style>
+
+<style>
+#wordCloud{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:1;
+    overflow:hidden;
+    pointer-events:none;
+}
+
+.floatingWord{
+    position:absolute;   /* IMPORTANT */
+    color:#00ffcc;
+    opacity:0.7;
+    font-weight:bold;
+    animation: floatUp linear forwards;
+}
+
+@keyframes floatUp{
+    from{
+        transform: translateY(0);
+        opacity:1;
+    }
+    to{
+        transform: translateY(-120vh);
+        opacity:0;
+    }
+}
+
+
+</style>
+
+<style>#gameScreen{
+    display:block;
+}</style>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-H1MGCVMJJT');
+</script>
+
+<style>
+
+    #gameBox, #word, #score,button, input, h1 {
+    position: relative;
+    z-index: 10;
+}
+
+.forest-theme{
+    background: linear-gradient(to bottom, #0b3d2e, #14532d);
+}
+
+.space-theme{
+    background: radial-gradient(circle at center, #0f172a, #000);
+}
+
+.car-theme{
+    background: linear-gradient(to bottom, #111, #1f2937);
+    overflow:hidden;
+}
+
+
+
+
+    #bgEffects {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle{
+    position:absolute;
+    opacity:0.8;
+}
+
+/* floating droplets */
+.drop {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.6;
+    animation: floatDrop linear infinite;
+}
+
+/* smooth animation */
+@keyframes floatUp{
+    0%{
+        transform: translateY(100vh) scale(1);
+        opacity: 1;
+    }
+    100%{
+        transform: translateY(-100px) scale(0.8);
+        opacity: 0;
+    }
+}
+
+    .water-theme {
+    background: linear-gradient(to bottom, #0ea5e9, #0284c7);
+    overflow: hidden;
+    position: relative;
+}
+
+/* water droplets */
+
+/* small plant shapes */
+#waterVideo{
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.6;
+}
+
+</style>
+
+
+</head>
+<body>
+    <div id="bgEffects"></div>
+    
+
+<h1>🎮 Word Squeezer</h1>
+
+<div id="score">⭐ Points: 0</div>
+
+<div id="timer">⏳ Time: 10</div>
+
+<div id="gameBox">
+    <div id="word"></div>
+</div>
+
+<p>Guess how many letters are in the word</p>
+
+<input
+type="number"
+id="answer"
+placeholder="Enter number">
+
+<br>
+
+<button onclick="checkAnswer()">
+Submit
+</button>
+
+<br><br>
+
+<button onclick="openThemeShop()">
+🎨 Themes
+</button>
+
+
+<div id="message"></div>
+<div id="signupPopup" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+z-index:9999;
+justify-content:center;
+align-items:center;
+">
+
+<div style="
+background:#222;
+padding:30px;
+border-radius:20px;
+width:300px;
+">
+
+<h2>🎮 Play More, Score More!</h2>
+
+<input
+type="text"
+id="username"
+placeholder="Username"
+style="
+width:90%;
+padding:10px;
+margin:10px;
+">
+
+<input
+type="email"
+id="email"
+placeholder="Email"
+style="
+width:90%;
+padding:10px;
+margin:10px;
+">
+
+<button onclick="signupUser()">
+Sign Up
+</button>
+
+</div>
+
+</div>
+
+<div id="girlPopup" style="
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:9999;
+text-align:center;
+">
+    <img id="girlImg" width="150">
+</div>
+
+
+
+<div id="levelUpScreen" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.92);
+z-index:99999;
+color:white;
+text-align:center;
+overflow:hidden;
+">
+
+    <!-- BACKGROUND ANIMATION -->
+    <div id="wordCloud"></div>
+
+    <!-- MAIN CONTENT -->
+    <div style="margin-top:10%; position:relative; z-index:2;">
+
+        <img src="IMAGE/girl1.png" width="180">
+
+        <h2 id="tipText" style="margin-top:20px;">
+            Loading Tips...
+        </h2>
+
+        <p id="loadingText" style="
+            margin-top:20px;
+            font-size:22px;
+            color:#00ffcc;
+        ">
+            Loading...
+        </p>
+
+        <!-- LOADING BAR -->
+        <div style="
+            width:80%;
+            height:12px;
+            background:#333;
+            margin:30px auto;
+            border-radius:10px;
+            overflow:hidden;
+        ">
+            <div id="loadingBar" style="
+                width:0%;
+                height:100%;
+                background:#00ffcc;
+                transition:width 0.2s linear;
+            "></div>
+        </div>
+
+    </div>
+
+</div>
+<div id="signupScreen" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.95);
+z-index:999999;
+color:white;
+text-align:center;
+">
+
+    <div style="margin-top:10%">
+
+        <h1>🎮 Unlock Unlimited Play</h1>
+
+        <p>100 points complete! Sign up to continue</p>
+
+        <input id="username" placeholder="Username" style="padding:10px;margin:10px;">
+        <br>
+        <input id="email" placeholder="Email" style="padding:10px;margin:10px;">
+
+        <br><br>
+
+        <button onclick="signupUser()" style="
+            padding:12px 25px;
+            background:#00ffcc;
+            border:none;
+            cursor:pointer;
+        ">
+            Sign Up
+        </button>
+
+    </div>
+
+</div>
+
+<div id="onlineCount">
+🔥 0 Players Online
+</div>
+
+<div id="themePopup" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+z-index:99999;
+">
+
+<div style="
+background:#222;
+width:300px;
+padding:20px;
+border-radius:20px;
+margin:100px auto;
+">
+
+<h2>🎨 Theme Shop</h2>
+
+
+
+<button onclick="applyTheme('water')">🌊 Water (Free)</button>
+<button onclick="applyTheme('space')">🚀 space (Free)</button>
+<button onclick="applyTheme('car')">🚘 car (Free)</button>
+<button onclick="applyTheme('forest')">🌲 forest (Free)</button>
+
+
+<hr>
+
+<button onclick="buyTheme('bubble')">🫧 Bubble </button>
+<button onclick="buyTheme('rock')">🪨 Rock </button>
+<button onclick="buyTheme('pokemon')">⚡ Pokemon </button>
+
+<br><br>
+
+<button onclick="closeThemeShop()">
+❌ Close
+</button>
+
+</div>
+
+</div>
+
+
+
+
+</body>
+<script>
+function startSpaceEffect(){
+    clearBackground();
+
+    const container = document.getElementById("bgEffects");
+
+    // ⭐ stars
+    for(let i = 0; i < 40; i++){
+
+        const star = document.createElement("div");
+        star.className = "drop";
+        star.innerText = "✨";
+
+        star.style.left = Math.random() * 100 + "vw";
+        star.style.top = Math.random() * 100 + "vh";
+
+        star.style.fontSize = (8 + Math.random() * 16) + "px";
+        star.style.opacity = Math.random();
+
+        container.appendChild(star);
+
+        setTimeout(()=> star.remove(), 10000);
+    }
+
+    // ☄️ meteors
+    setInterval(()=>{
+
+        const meteor = document.createElement("div");
+        meteor.innerText = "☄️";
+        meteor.className = "drop";
+
+        meteor.style.left = Math.random() * 100 + "vw";
+        meteor.style.top = "-10vh";
+
+        meteor.style.fontSize = "18px";
+        meteor.style.animationDuration = "3s";
+
+        container.appendChild(meteor);
+
+        setTimeout(()=> meteor.remove(), 3000);
+
+    }, 2000);
+}
+    function startForestEffect(){
+    clearBackground();
+
+    const container = document.getElementById("bgEffects");
+
+    const leaves = ["🍃","🌿","🍂"];
+
+    for(let i = 0; i < 25; i++){
+
+        const leaf = document.createElement("div");
+        leaf.className = "drop";
+
+        leaf.innerText = leaves[Math.floor(Math.random()*leaves.length)];
+
+        leaf.style.left = Math.random() * 100 + "vw";
+        leaf.style.top = Math.random() * 100 + "vh";
+
+        leaf.style.fontSize = (12 + Math.random() * 18) + "px";
+
+        leaf.style.animationDuration = (5 + Math.random() * 5) + "s";
+
+        container.appendChild(leaf);
+
+        setTimeout(()=> leaf.remove(), 9000);
+    }
+}
+
+
+function clearWaterEffect(){
+
+    const container = document.getElementById("bgEffects");
+
+    if(container){
+        container.innerHTML = "";
+    }
+}
+
+
+    function startMusic(){
+
+    const music = document.getElementById("bgMusic");
+
+    if(!music) return;
+
+    if(!music.paused){
+        return;
+    }
+
+    music.volume = 0.25;
+
+    music.play().catch(()=>{});
+}
+
+// run once on first click
+document.addEventListener("click", startMusic, { once: true });
+document.addEventListener("click", startMusic, { once: true });
+
+
+    function playSound(id, volume = 0.5){
+
+    const audio = document.getElementById(id);
+
+    if(!audio) return;
+
+    audio.volume = volume;
+
+    audio.currentTime = 0;
+
+    audio.play().catch(err => {
+        console.log("Audio blocked until user interaction");
+    });
+}
+
+   function startWaterEffect(){
+
+    clearWaterEffect(); // ⭐ IMPORTANT
+
+    const container = document.getElementById("bgEffects");
+
+    if(!container) return;
+
+    const drops = ["💧"];
+
+    for(let i = 0; i < 25; i++){
+
+        const drop = document.createElement("div");
+        drop.className = "drop";
+
+        drop.innerText = "💧";
+
+        drop.style.left = Math.random() * 100 + "vw";
+        drop.style.top = Math.random() * 100 + "vh";
+
+        drop.style.fontSize = (10 + Math.random() * 20) + "px";
+
+        drop.style.animationDuration = (5 + Math.random() * 5) + "s";
+
+        container.appendChild(drop);
+    }
+}
+
+    window.openThemeShop = function(){
+    const popup = document.getElementById("themePopup");
+
+    if(!popup){
+        alert("themePopup missing in HTML");
+        return;
+    }
+
+    popup.style.display = "block";
+};
+
+const premiumThemes = {
+    bubble: 50,
+    rock: 100,
+    pokemon: 250
+};
+
+// =======================
+// APPLY THEME (MAIN)
+// =======================
+window.applyTheme = function(theme){
+
+    // remove old themes
+    document.body.classList.remove("water-theme", "forest-theme");
+
+    localStorage.setItem("selectedTheme", theme);
+
+  if(theme === "water"){
+    document.body.classList.add("water-theme");
+
+    startWaterEffect();
+    playSound("waterSound", 0.6);
+    startMusic();
+
+    // small screen shake effect (game feel)
+    document.body.style.transform = "scale(1.01)";
+    setTimeout(()=>{
+        document.body.style.transform = "scale(1)";
+    }, 200);
+}
+
+    if(theme === "forest"){
+        document.body.classList.add("forest-theme");
+    }
+
+    const popup = document.getElementById("themePopup");
+    if(popup) popup.style.display = "none";
+};
+
+// =======================
+// BUY THEME (CHECK LOCK)
+// =======================
+window.buyTheme = function(theme){
+
+    let unlocked =
+    JSON.parse(localStorage.getItem("unlockedThemes")) || [];
+
+    if(unlocked.includes(theme)){
+        applyTheme(theme);
+        return;
+    }
+
+    alert("🔒 This is a premium theme. Unlock required!");
+};
+
+// =======================
+// UNLOCK THEME
+// =======================
+window.unlockTheme = function(theme){
+
+    let unlocked =
+    JSON.parse(localStorage.getItem("unlockedThemes")) || [];
+
+    if(!unlocked.includes(theme)){
+        unlocked.push(theme);
+    }
+
+    localStorage.setItem(
+        "unlockedThemes",
+        JSON.stringify(unlocked)
+    );
+
+    alert("🎉 Theme Unlocked: " + theme);
+};
+
+// =======================
+// CLOSE SHOP
+// =======================
+window.closeThemeShop = function(){
+
+    const popup = document.getElementById("themePopup");
+
+    if(popup){
+        popup.style.display = "none";
+    }
+};
+
+</script>
+
+
+<script>
+    alert("Welcome: Word Sqeezer is an online gaming platform ,Guess the letter present in the words and achieve 5 points on every correct submission");
+    
+    
+    function unlockNextLevel(level){
+
+    if(level >= unlockedLevel){
+        unlockedLevel = level + 1;
+        localStorage.setItem("unlockedLevel", unlockedLevel);
+    }
+}
+
+    function startLevel(level){
+
+    currentLevel = level;
+
+    alert("Starting Level " + level);
+
+    document.getElementById("mapScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+
+    startRound(); // your existing game function
+}
+
+    let unlockedLevel = parseInt(localStorage.getItem("unlockedLevel")) || 1;
+
+function createLevelMap(){
+
+    const container = document.getElementById("levelMap");
+    container.innerHTML = "";
+
+    for(let i = 1; i <= 100; i++){
+
+        const btn = document.createElement("button");
+        btn.className = "levelBtn";
+
+        btn.innerText = "Level " + i;
+
+        if(i > unlockedLevel){
+            btn.classList.add("locked");
+            btn.disabled = true;
+        }
+
+        btn.onclick = () => {
+            startLevel(i);
+        };
+
+        container.appendChild(btn);
+    }
+}
+
+    const cloudWords = [
+    "PYTHON","JAVA","AI","CODE","GAME","HTML",
+    "CSS","REACT","NODE","DATA","LOGIC","DEBUG"
+];
+
+function startWordCloud(){
+
+    const container = document.getElementById("wordCloud");
+
+    const words = [
+        "PYTHON","JAVA","AI","CODE","GAME",
+        "HTML","CSS","JS","LOGIC","DATA"
+    ];
+
+    const interval = setInterval(() => {
+
+        const word = document.createElement("div");
+        word.className = "floatingWord";
+
+        // random text
+        word.innerText =
+        words[Math.floor(Math.random() * words.length)];
+
+        // ⭐ RANDOM POSITION (THIS IS KEY FIX)
+        word.style.left = Math.random() * 100 + "%";
+        word.style.top = (80 + Math.random() * 20) + "%";
+
+        // random size
+        word.style.fontSize = (12 + Math.random() * 20) + "px";
+
+        // random speed
+        let duration = 4 + Math.random() * 4;
+        word.style.animationDuration = duration + "s";
+
+        container.appendChild(word);
+
+        setTimeout(() => {
+            word.remove();
+        }, duration * 1000);
+
+    }, 300);
+
+    setTimeout(() => {
+        clearInterval(interval);
+    }, 10000);
+}
+    const tips = [
+    "Word Squeezer is free for all",
+    "Play anywhere, anytime",
+    "Score 1000 points to unlock new character",
+    "Practice daily to improve speed"
+];
+
+let tipIndex = 0;
+let tipInterval;
+
+   const girlImages = [
+    "IMAGE/girl1.png",
+    "IMAGE/girl2.png",
+    "IMAGE/girl3.png"
+];
+function showLevelUpScreen(){
+
+    const screen = document.getElementById("levelUpScreen");
+    const tipText = document.getElementById("tipText");
+    const loadingText = document.getElementById("loadingText");
+    const loadingBar = document.getElementById("loadingBar");
+    const sound = document.getElementById("levelSound");
+
+    if(!screen || !tipText || !loadingBar){
+        console.log("Missing levelUpScreen elements");
+        return;
+    }
+
+    screen.style.display = "block";
+
+    if(sound){
+        sound.currentTime = 0;
+        sound.play().catch(()=>{});
+    }
+
+    let tipIndex = 0;
+    let tips = window.tips || ["Loading...", "Get ready!", "Almost there!"];
+
+    tipText.innerText = tips[0];
+    loadingText.innerText = "Loading...";
+
+    let progress = 0;
+    loadingBar.style.width = "0%";
+
+    if(window.tipInterval) clearInterval(window.tipInterval);
+    if(window.barInterval) clearInterval(window.barInterval);
+
+    window.tipInterval = setInterval(() => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        tipText.innerText = tips[tipIndex];
+    }, 2500);
+
+    window.barInterval = setInterval(() => {
+        if(progress < 100){
+            progress++;
+            loadingBar.style.width = progress + "%";
+        }
+    }, 80);
+
+    setTimeout(() => {
+
+        clearInterval(window.tipInterval);
+        clearInterval(window.barInterval);
+
+        if(sound){
+            sound.pause();
+            sound.currentTime = 0;
+        }
+
+        screen.style.display = "none";
+screen.style.visibility = "hidden";
+screen.style.pointerEvents = "none";
+
+        showMap(); // direct call safe
+
+    }, 10000);
+}
+
+function showGirlImage(){
+
+    const popup = document.getElementById("girlPopup");
+    const img = document.getElementById("girlImg");
+
+    const random =
+    girlImages[Math.floor(Math.random() * girlImages.length)];
+
+    img.src = random;
+
+    popup.style.display = "block";
+
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 2000);
+}
+
+
+
+const words = [
+
+{
+word:"CAT",
+time:10,
+color:"#00ff99"
+},
+
+{
+word:"PROGRAMMING",
+time:15,
+color:"#ff9900"
+},
+
+{
+word:"BIOTECHNOLOGY",
+time:20,
+color:"#00ccff"
+},
+
+{
+word:"MICROBIOLOGY",
+time:20,
+color:"#ffff00"
+},
+
+{
+word:"COMPUTERPROGRAMMINGINPYTHON",
+time:30,
+color:"#ff0066"
+},
+
+{
+word:"ENGINEERING",
+time:15,
+color:"#00ffcc"
+},
+
+{
+word:"ARTIFICIALINTELLIGENCE",
+time:30,
+color:"#ff44aa"
+},
+
+{
+  word:"DOG",
+  time:10,
+  color:"#ff5733"
+},
+
+{
+  word:"MATHEMATICS",
+  time:15,
+  color:"#33ff57"
+},
+
+{
+  word:"ASTRONOMY",
+  time:15,
+  color:"#3357ff"
+},
+
+{
+  word:"CHEMISTRY",
+  time:15,
+  color:"#ff33a8"
+},
+
+{
+  word:"PHYSICS",
+  time:15,
+  color:"#33fff5"
+},
+
+{
+  word:"DATASTRUCTURES",
+  time:20,
+  color:"#ffcc00"
+},
+
+{
+  word:"CYBERSECURITY",
+  time:20,
+  color:"#9933ff"
+},
+
+{
+  word:"MACHINELEARNING",
+  time:25,
+  color:"#00ff66"
+},
+
+{
+  word:"DEEPLEARNING",
+  time:25,
+  color:"#ff3366"
+},
+
+{
+  word:"QUANTUMCOMPUTING",
+  time:25,
+  color:"#66ccff"
+},
+
+{
+  word:"SOFTWAREDEVELOPMENT",
+  time:30,
+  color:"#ff6600"
+},
+
+{
+  word:"FULLSTACKDEVELOPER",
+  time:30,
+  color:"#00cc99"
+},
+
+{
+  word:"NANOTECHNOLOGY",
+  time:20,
+  color:"#ccff33"
+},
+
+{
+  word:"GENETICENGINEERING",
+  time:25,
+  color:"#ff0099"
+},
+
+{
+  word:"ROBOTICS",
+  time:15,
+  color:"#00aaff"
+},
+
+{
+  word:"CLOUDCOMPUTING",
+  time:25,
+  color:"#aa00ff"
+},
+
+{
+  word:"BLOCKCHAINTECHNOLOGY",
+  time:30,
+  color:"#ff4444"
+},
+
+{
+  word:"INTERNETOFTHINGS",
+  time:25,
+  color:"#44ff44"
+},
+
+{
+  word:"NEURALNETWORKS",
+  time:25,
+  color:"#4444ff"
+},
+
+{
+  word:"COMPUTERVISION",
+  time:25,
+  color:"#ff88cc"
+},
+
+{
+  word:"ALGORITHM",
+  time:15,
+  color:"#ff7f50"
+},
+
+{
+  word:"DATABASE",
+  time:15,
+  color:"#7fff00"
+},
+
+{
+  word:"NETWORKING",
+  time:15,
+  color:"#00bfff"
+},
+
+{
+  word:"OPERATINGSYSTEM",
+  time:20,
+  color:"#ff1493"
+},
+
+{
+  word:"WEBDEVELOPMENT",
+  time:20,
+  color:"#ffd700"
+},
+
+{
+  word:"MOBILEAPPLICATION",
+  time:20,
+  color:"#00fa9a"
+},
+
+{
+  word:"DATASCIENCE",
+  time:20,
+  color:"#1e90ff"
+},
+
+{
+  word:"BIGDATAANALYTICS",
+  time:25,
+  color:"#ff4500"
+},
+
+{
+  word:"AUTOMATION",
+  time:15,
+  color:"#9400d3"
+},
+
+{
+  word:"SUPERCOMPUTER",
+  time:20,
+  color:"#00ced1"
+},
+
+{
+  word:"INFORMATIONTECHNOLOGY",
+  time:25,
+  color:"#ff69b4"
+},
+
+{
+  word:"VIRTUALREALITY",
+  time:20,
+  color:"#32cd32"
+},
+
+{
+  word:"AUGMENTEDREALITY",
+  time:20,
+  color:"#4169e1"
+},
+
+{
+  word:"NATURALLANGUAGEPROCESSING",
+  time:35,
+  color:"#ff6347"
+},
+
+{
+  word:"REINFORCEMENTLEARNING",
+  time:30,
+  color:"#8a2be2"
+},
+
+{
+  word:"BIOINFORMATICS",
+  time:20,
+  color:"#20b2aa"
+},
+
+{
+  word:"MOLECULARBIOLOGY",
+  time:25,
+  color:"#ff8c00"
+},
+
+{
+  word:"AEROSPACEENGINEERING",
+  time:30,
+  color:"#00ff7f"
+},
+
+{
+  word:"MECHANICALENGINEERING",
+  time:30,
+  color:"#4682b4"
+},
+
+{
+  word:"ELECTRICALENGINEERING",
+  time:30,
+  color:"#dc143c"
+},
+
+{
+  word:"ENVIRONMENTALSCIENCE",
+  time:30,
+  color:"#228b22"
+},
+
+{
+  word:"SEMICONDUCTORTECHNOLOGY",
+  time:35,
+  color:"#6a5acd"
+},
+
+{
+  word:"MICROPROCESSORARCHITECTURE",
+  time:35,
+  color:"#ff00ff"
+},
+
+{
+  word:"DISTRIBUTEDSYSTEMS",
+  time:25,
+  color:"#00ffff"
+},
+
+{
+  word:"PARALLELCOMPUTING",
+  time:25,
+  color:"#ffb6c1"
+},
+
+{
+  word:"HYPERPARAMETEROPTIMIZATION",
+  time:40,
+  color:"#ff0033"
+},
+
+{
+  word:"COMPUTATIONALNEUROSCIENCE",
+  time:40,
+  color:"#33ccff"
+},
+
+{
+  word:"CRYPTOGRAPHICPROTOCOLS",
+  time:35,
+  color:"#cc33ff"
+},
+
+{
+  word:"ELECTROMAGNETICSPECTRUM",
+  time:35,
+  color:"#33ff99"
+},
+
+{
+  word:"INTERNATIONALSPACESTATION",
+  time:35,
+  color:"#ffcc33"
+},
+
+{
+  word:"OBJECTORIENTEDPROGRAMMING",
+  time:35,
+  color:"#ff3366"
+},
+
+{
+  word:"MULTITHREADEDAPPLICATIONS",
+  time:40,
+  color:"#66ffcc"
+},
+
+{
+  word:"ARTIFICIALGENERALINTELLIGENCE",
+  time:45,
+  color:"#ff0066"
+},
+
+{
+  word:"QUANTUMMECHANICS",
+  time:25,
+  color:"#6699ff"
+},
+
+{
+  word:"BIOMEDICALENGINEERING",
+  time:30,
+  color:"#99ff33"
+}
+
+];
+
+let score = 0;
+let currentWord = "";
+let currentLength = 0;
+let timer = 0;
+
+let countdown;
+let shrink;
+
+function playSuccessSound(){
+
+    const audioContext =
+    new (window.AudioContext ||
+    window.webkitAudioContext)();
+
+    const osc =
+    audioContext.createOscillator();
+
+    const gain =
+    audioContext.createGain();
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.type = "triangle";
+
+    osc.frequency.setValueAtTime(
+        523,
+        audioContext.currentTime
+    );
+
+    osc.frequency.setValueAtTime(
+        659,
+        audioContext.currentTime + 0.1
+    );
+
+    osc.frequency.setValueAtTime(
+        784,
+        audioContext.currentTime + 0.2
+    );
+
+    gain.gain.setValueAtTime(
+        0.3,
+        audioContext.currentTime
+    );
+
+    osc.start();
+
+    osc.stop(
+        audioContext.currentTime + 0.4
+    );
+}
+
+function launchConfetti(){
+
+    confetti({
+        particleCount:150,
+        spread:90,
+        origin:{y:0.6}
+    });
+
+}
+
+function startRound(){
+
+    clearInterval(countdown);
+    clearInterval(shrink);
+
+    const random =
+    words[
+    Math.floor(
+    Math.random() * words.length
+    )
+    ];
+
+    currentWord =
+    random.word;
+
+    currentLength =
+    currentWord.length;
+
+    timer =
+    random.time;
+
+    const wordEl =
+    document.getElementById("word");
+
+    wordEl.innerText =
+    currentWord;
+
+    wordEl.style.color =
+    random.color;
+
+    wordEl.style.fontSize =
+    "50px";
+
+    document.getElementById("timer")
+    .innerText =
+    "⏳ Time: " + timer;
+
+    document.getElementById("answer")
+    .value = "";
+
+    document.getElementById("message")
+    .innerHTML = "";
+
+    countdown = setInterval(()=>{
+
+        timer--;
+
+        document.getElementById("timer")
+        .innerText =
+        "⏳ Time: " + timer;
+
+        if(timer <= 0){
+
+            clearInterval(countdown);
+            clearInterval(shrink);
+
+            document.getElementById("message")
+            .innerHTML =
+            "⏰ Time Up! Answer = "
+            + currentLength;
+
+            setTimeout(
+            startRound,
+            2500
+            );
+
+        }
+
+    },1000);
+
+    let size = 50;
+
+    shrink = setInterval(()=>{
+
+        size -= 1.5;
+
+        if(size < 10){
+            size = 10;
+        }
+
+        wordEl.style.fontSize =
+        size + "px";
+
+    },1000);
+
+}
+
+function checkAnswer(){
+
+    const answer =
+    parseInt(
+    document.getElementById("answer")
+    .value
+    );
+
+    if(answer === currentLength){
+
+        playSuccessSound();
+
+        launchConfetti();
+
+        score += 5;
+  
+        document.getElementById("score")
+        .innerText =
+        "⭐ Points: " + score;
+
+   
+
+        document.getElementById("message")
+        .innerHTML =
+        "🎉 Correct! +5 Points 🎉";
+
+        clearInterval(countdown);
+        clearInterval(shrink);
+
+        setTimeout(
+        startRound,
+        2000
+        );
+
+    }else{
+
+        document.getElementById("message")
+        .innerHTML =
+        "❌ Wrong! Try Again";
+
+    }
+
+}
+
+document
+.getElementById("answer")
+.addEventListener("keydown",function(e){
+
+    if(e.key === "Enter"){
+        checkAnswer();
+    }
+
+});
+
+const savedTheme =
+localStorage.getItem("selectedTheme");
+
+if(savedTheme){
+    applyTheme(savedTheme);
+}
+
+startRound();
+
+</script>
+<!-- Firebase Compat Version -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "word-squeezer.firebaseapp.com",
+
+  // IMPORTANT: apna realtime database URL yahan daalo
+  databaseURL: "https://word-squeezer-default-rtdb.firebaseio.com",
+
+  projectId: "word-squeezer",
+  storageBucket: "word-squeezer.firebasestorage.app",
+  messagingSenderId: "423209198367",
+  appId: "1:423209198367:web:b82cef815ea78d1941862a"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+const userId =
+localStorage.getItem("userId") ||
+"user_" + Math.random().toString(36).substr(2,9);
+
+localStorage.setItem("userId", userId);
+
+// User online
+db.ref("onlineUsers/" + userId).set({
+    online: true,
+    lastSeen: Date.now()
+});
+
+// Remove on close
+window.addEventListener("beforeunload", () => {
+    db.ref("onlineUsers/" + userId).remove();
+});
+
+// Live count
+db.ref("onlineUsers").on("value", (snapshot) => {
+
+    const count = snapshot.numChildren();
+
+    const counter =
+    document.getElementById("onlineCount");
+
+    if(counter){
+        counter.innerText =
+        "🔥 " + count + " Players Online";
+    }
+
+});
+</script>
+<audio id="levelSound" src="audio/soundreality-loading-the-robot-214715.mp3" preload="auto"></audio>
+
+<audio id="bgMusic" loop autoplay preload="auto">
+    <source src="audio/Feather Keys.mp3">
+</audio>
+<video id="waterVideo" autoplay loop muted playsinline>
+    <source src="videos/water.mp4" type="video/mp4">
+</video>
+<div id="bgRoot"></div>
+<style>
+    #bgEffects{
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+.particle{
+    position:absolute;
+    opacity:0.7;
+    animation: floatUp linear forwards;
+}
+
+@keyframes floatUp{
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-50px); opacity:0; }
+}
+
+/* UI always above background */
+#gameBox, #score, #timer, input, button, h1{
+    position: relative;
+    z-index: 10;
+}
+</style>
+<script>
+
+    function applyTheme(theme){
+    ThemeEngine.setTheme(theme);
+}
+    // ======================
+// THEME ENGINE CORE
+// ======================
+
+const ThemeEngine = {
+
+    currentTheme: null,
+    bg: null,
+
+    init(){
+        this.bg = document.getElementById("bgEffects");
+    },
+
+    clear(){
+        if(this.bg){
+            this.bg.innerHTML = "";
+        }
+    },
+
+    setTheme(theme){
+
+        this.init();
+        this.clear();
+
+        document.body.classList.remove(
+            "water-theme",
+            "forest-theme",
+            "space-theme"
+        );
+
+        this.currentTheme = theme;
+        localStorage.setItem("selectedTheme", theme);
+
+        if(theme === "water"){
+            document.body.classList.add("water-theme");
+            this.water();
+        }
+
+        if(theme === "forest"){
+            document.body.classList.add("forest-theme");
+            this.forest();
+        }
+
+        if(theme === "car"){
+    document.body.classList.add("car-theme");
+    this.car();
+}
+
+        if(theme === "space"){
+            document.body.classList.add("space-theme");
+            this.space();
+        }
+    },
+
+    // 🌊 WATER
+    water(){
+        for(let i=0;i<25;i++){
+            this.spawn("💧", "water");
+        }
+    },
+
+    //car
+    car(){
+    // speed lines + cars
+
+    for(let i=0;i<20;i++){
+        this.spawn("💨", "car");
+    }
+
+    for(let i=0;i<10;i++){
+        this.spawn("🏎️", "car");
+    }
+},
+
+spawn(icon, type){
+
+    if(!this.bg) return;
+
+    const el = document.createElement("div");
+    el.className = "particle";
+    el.innerText = icon;
+
+    el.style.left = Math.random()*100 + "vw";
+    el.style.top = Math.random()*100 + "vh";
+
+    el.style.fontSize = (12 + Math.random()*20) + "px";
+
+    let duration;
+
+    if(type === "space") duration = 12;
+    else if(type === "forest") duration = 10;
+    else if(type === "car") duration = 4;   // 🔥 FAST SPEED FEEL
+    else duration = 7;
+
+    el.style.animation = `floatUp ${duration}s linear forwards`;
+
+    this.bg.appendChild(el);
+
+    setTimeout(()=>{
+        el.remove();
+    }, duration*1000 + 500);
+},
+
+
+    // 🌲 FOREST
+    forest(){
+        const leaves = ["🍃","🍂","🌿"];
+        for(let i=0;i<30;i++){
+            this.spawn(
+                leaves[Math.floor(Math.random()*leaves.length)],
+                "forest"
+            );
+        }
+    },
+    
+
+    // 🌌 SPACE
+    space(){
+        for(let i=0;i<40;i++){
+            this.spawn("✨", "space");
+        }
+    },
+
+    // 💡 UNIVERSAL SPAWN (FIXED)
+    spawn(icon, type){
+
+        if(!this.bg) return;
+
+        const el = document.createElement("div");
+        el.className = "particle";
+
+        el.innerText = icon;
+
+        el.style.left = Math.random()*100 + "vw";
+        el.style.top = Math.random()*100 + "vh";
+
+        el.style.fontSize = (12 + Math.random()*18) + "px";
+
+        // different speed per theme
+        let duration =
+            type === "space" ? 12 :
+            type === "forest" ? 10 : 7;
+
+        el.style.animationDuration = duration + "s";
+
+        // FADE instead of instant remove
+        el.style.animation = `floatUp ${duration}s linear forwards`;
+
+        this.bg.appendChild(el);
+
+        // smooth remove (after fade)
+        setTimeout(()=>{
+            el.remove();
+        }, duration * 1000 + 500);
+    }
+};
+</script>
+</html>
